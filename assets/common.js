@@ -29,6 +29,38 @@ const GUIDES = [
   ['emi-per-lakh-table.html', 'EMI per ₹1 lakh', 'Quick EMI table by interest rate and tenure.'],
 ];
 
+/** The site header and footer as HTML. scripts/build.js writes them into every page, so search engines see every link without running
+    scripts; layout() below adds them only to a page that was not built that way. home: the home page link; year: for the © line. */
+function siteChrome(activeId, home, year) {
+    const HOME = home;
+    const POPULAR = ['salary', 'return', 'sip', 'emi', 'fd', 'fire'];                        // shown in the bar on wide screens; everything is under "All tools"
+    const links = TOOLS.map(t => `<a href="${t.href}" class="${t.id === activeId ? 'active' : ''}">${t.name}</a>`).join('');
+    const quick = POPULAR.map(id => TOOLS.find(t => t.id === id)).filter(Boolean).map(t => `<a href="${t.href}" class="${t.id === activeId ? 'active' : ''}">${t.short}</a>`).join('') + `<a href="articles.html" class="${activeId === 'articles' ? 'active' : ''}">Articles</a>`;
+    const header = `
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header"><div class="container nav">
+      <a href="${HOME}" class="logo" aria-label="RupeeCheck home"><div class="logo-mark">₹</div><span>Rupee<b>Check</b></span></a>
+      <nav class="nav-quick" aria-label="Popular calculators">${quick}</nav>
+      <nav class="nav-links" id="navLinks" aria-label="All calculators">${links}<a href="articles.html" class="${activeId === 'articles' ? 'active' : ''}">📚 Articles &amp; guides</a></nav>
+      <div class="nav-actions">
+        <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle theme">🌓</button>
+        <button class="icon-btn menu-btn" id="menuBtn" aria-label="All calculators" aria-expanded="false" aria-controls="navLinks"><span aria-hidden="true">☰</span><span class="mb-txt">All tools</span></button>
+      </div>
+    </div></header>`;
+    const foot = `
+    <footer class="site-footer"><div class="container">
+      <div class="foot-grid">
+        <div><a href="${HOME}" class="logo"><div class="logo-mark">₹</div><span>Rupee<b>Check</b></span></a>
+          <p>Fast, free, private money calculators for India. Everything runs in your browser. What you type is not sent to our servers.</p></div>
+        <div><h4>Calculators</h4><ul>${TOOLS.slice(0, 6).map(t => `<li><a href="${t.href}">${t.name}</a></li>`).join('')}</ul></div>
+        <div><h4>More</h4><ul>${TOOLS.slice(6).map(t => `<li><a href="${t.href}">${t.name}</a></li>`).join('')}<li><a href="in-hand-salary-by-ctc.html">Salary by CTC chart</a></li></ul></div>
+        <div><h4>Learn &amp; about</h4><ul><li><a href="articles.html"><b>All articles</b></a></li>${GUIDES.map(g => `<li><a href="${g[0]}">${g[1]}</a></li>`).join('')}<li><a href="methodology.html">How we calculate</a></li><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li><li><a href="privacy.html">Privacy &amp; Disclaimer</a></li></ul></div>
+      </div>
+      <p class="legal">© <span class="yr">${year}</span> RupeeCheck. Calculators give estimates for educational purposes based on Tax Year 2026-27 (FY 2026-27) rules and common salary structures; they are not tax, legal or investment advice. Your employer's actual payslip may differ.</p>
+    </div></footer>`;
+    return { header, foot };
+}
+
 const Common = (() => {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const SITE = window.SITE || {};
@@ -57,33 +89,12 @@ const Common = (() => {
   function layout(activeId) {
     const HOME = location.protocol === 'file:' ? 'index.html' : '/';                    // the published site links home to rupeecheck.in/ itself
     if (location.protocol !== 'file:' && /\/index\.html$/.test(location.pathname) && history.replaceState) history.replaceState(null, '', location.pathname.replace(/index\.html$/, '') + location.search + location.hash);
-    const POPULAR = ['salary', 'return', 'sip', 'emi', 'fd', 'fire'];                        // shown in the bar on wide screens; everything is under "All tools"
-    const links = TOOLS.map(t => `<a href="${t.href}" class="${t.id === activeId ? 'active' : ''}">${t.name}</a>`).join('');
-    const quick = POPULAR.map(id => TOOLS.find(t => t.id === id)).filter(Boolean).map(t => `<a href="${t.href}" class="${t.id === activeId ? 'active' : ''}">${t.short}</a>`).join('') + `<a href="articles.html" class="${activeId === 'articles' ? 'active' : ''}">Articles</a>`;
-    const header = `
-    <a class="skip-link" href="#main">Skip to content</a>
-    <header class="site-header"><div class="container nav">
-      <a href="${HOME}" class="logo" aria-label="RupeeCheck home"><div class="logo-mark">₹</div><span>Rupee<b>Check</b></span></a>
-      <nav class="nav-quick" aria-label="Popular calculators">${quick}</nav>
-      <nav class="nav-links" id="navLinks" aria-label="All calculators">${links}<a href="articles.html" class="${activeId === 'articles' ? 'active' : ''}">📚 Articles &amp; guides</a></nav>
-      <div class="nav-actions">
-        <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle theme">🌓</button>
-        <button class="icon-btn menu-btn" id="menuBtn" aria-label="All calculators" aria-expanded="false" aria-controls="navLinks"><span aria-hidden="true">☰</span><span class="mb-txt">All tools</span></button>
-      </div>
-    </div></header>`;
-    const foot = `
-    <footer class="site-footer"><div class="container">
-      <div class="foot-grid">
-        <div><a href="${HOME}" class="logo"><div class="logo-mark">₹</div><span>Rupee<b>Check</b></span></a>
-          <p>Fast, free, private money calculators for India. Everything runs in your browser. What you type is not sent to our servers.</p></div>
-        <div><h4>Calculators</h4><ul>${TOOLS.slice(0, 6).map(t => `<li><a href="${t.href}">${t.name}</a></li>`).join('')}</ul></div>
-        <div><h4>More</h4><ul>${TOOLS.slice(6).map(t => `<li><a href="${t.href}">${t.name}</a></li>`).join('')}<li><a href="in-hand-salary-by-ctc.html">Salary by CTC chart</a></li></ul></div>
-        <div><h4>Learn &amp; about</h4><ul><li><a href="articles.html"><b>All articles</b></a></li>${GUIDES.map(g => `<li><a href="${g[0]}">${g[1]}</a></li>`).join('')}<li><a href="methodology.html">How we calculate</a></li><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li><li><a href="privacy.html">Privacy &amp; Disclaimer</a></li></ul></div>
-      </div>
-      <p class="legal">© ${new Date().getFullYear()} RupeeCheck. Calculators give estimates for educational purposes based on Tax Year 2026-27 (FY 2026-27) rules and common salary structures; they are not tax, legal or investment advice. Your employer's actual payslip may differ.</p>
-    </div></footer>`;
-    document.body.insertAdjacentHTML('afterbegin', header);
-    document.body.insertAdjacentHTML('beforeend', foot);
+    const built = document.querySelector('.site-header');
+    if (!built) { const c = siteChrome(activeId, HOME, new Date().getFullYear()); document.body.insertAdjacentHTML('afterbegin', c.header); document.body.insertAdjacentHTML('beforeend', c.foot); }
+    else {
+      if (location.protocol === 'file:') document.querySelectorAll('a.logo').forEach(a => a.setAttribute('href', HOME));      // built pages link home to /, which a file on disk cannot open
+      const yr = document.querySelector('.site-footer .yr'); if (yr) yr.textContent = new Date().getFullYear();
+    }
     document.getElementById('themeBtn').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
     const menuBtn = document.getElementById('menuBtn'), menu = document.getElementById('navLinks');
     const setMenu = open => { menu.classList.toggle('open', open); menuBtn.setAttribute('aria-expanded', String(open)); document.body.classList.toggle('menu-open', open); };

@@ -73,6 +73,20 @@ tokens['{{ARTICLE_FEATURED}}'] = ['no-tax', 'laid-off', 'moving-back', 'rent-or-
 tokens['{{ARTICLE_COUNT}}'] = String(articles.length);
 
 
+// ---------- header and footer ----------
+// The same markup common.js would add after load, written into each page so search engines see every link without running scripts.
+const commonSrc = fs.readFileSync(path.join(ROOT, 'assets', 'common.js'), 'utf8');
+const { siteChrome } = new Function(commonSrc.slice(0, commonSrc.indexOf('\nconst Common = ')) + '\nreturn { siteChrome };')();
+const YEAR = new Date().getFullYear();
+function withChrome(html) {
+  const active = (html.match(/Common\.init\('([a-z0-9-]*)'\)/) || [])[1];
+  if (active === undefined || html.includes('class="site-header"')) return html;
+  const c = siteChrome(active, 'index.html', YEAR), body = html.indexOf('<body'), firstScript = html.indexOf('<script src="assets/', body);
+  if (body < 0 || firstScript < 0) return html;
+  const open = html.indexOf('>', body) + 1;
+  return html.slice(0, open) + c.header + html.slice(open, firstScript) + c.foot.replace(/^\n/, '') + '\n' + html.slice(firstScript);
+}
+
 const sitemap = [];
 for (const [file, raw] of Object.entries(pages)) {
   let html = raw;
@@ -102,6 +116,7 @@ for (const [file, raw] of Object.entries(pages)) {
   html = html.replace('</head>', extra + '\n</head>');
   html = html.replace('<script src="assets/common.js"></script>', '<script src="assets/site.js"></script>\n<script src="assets/common.js"></script>');
   if (!html.includes('assets/site.js')) html = html.replace('</body>', '<script src="assets/site.js"></script>\n</body>');
+  html = withChrome(html);
   html = html.replace(/href="index\.html"/g, 'href="/"');                       // links to the home page go to rupeecheck.in/, not /index.html
   fs.writeFileSync(path.join(OUT, file), html);
   if (file !== '404.html') sitemap.push({ url, file });

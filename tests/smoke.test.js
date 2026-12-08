@@ -548,7 +548,7 @@ if (chromium) {
       await pg.close();
     }
     for (const h of links) { const pg = await open(SITE, h); assert.deepEqual(pg.errs, [], h); await pg.close(); }       // every prefilled calculator link opens cleanly
-    const shows = async (h, sel, re) => { const pg = await open(SITE, h); await pg.waitForTimeout(300); assert.match(await pg.$eval(sel, e => e.innerText), re, h); await pg.close(); };
+    const shows = async (h, sel, re, at) => { const pg = await open(SITE, h); if (at) { await pg.clock.setFixedTime(new Date(at)); await pg.reload(); } await pg.waitForTimeout(300); assert.match(await pg.$eval(sel, e => e.innerText), re, h); await pg.close(); };
     await shows('offer-comparison.html?n0=Bengaluru%20%E2%82%B920%20L&ctc0=2000000&var0=10&bonus0=0&esop0=0&rent0=28000&oth0=4000&n1=Mumbai%20%E2%82%B924%20L&ctc1=2400000&var1=20&rent1=45000&oth1=6000&hz=1', '#hero', /₹1,01,558[\s\S]*₹1,04,873/);
     await shows('offer-comparison.html?n0=Bengaluru%20%E2%82%B920%20L&ctc0=2000000&var0=10&bonus0=0&esop0=0&rent0=28000&oth0=4000&n1=Mumbai%20%E2%82%B924%20L&ctc1=2400000&var1=20&rent1=45000&oth1=6000&hz=1&pay=60', '#facts', /ahead by ₹40,406/);
     await shows('offer-comparison.html?n0=Startup&ctc0=1800000&var0=0&bonus0=150000&esop0=400000&rent0=30000&oth0=4000&n1=Big%20company&ctc1=2200000&var1=10&bonus1=0&esop1=0&rent1=30000&oth1=4000&hz=4', '#facts', /Startup is ahead by ₹1,50,026/);
@@ -557,7 +557,7 @@ if (chromium) {
     await shows('salary-hike-calculator.html?ctc=1360000&hmode=ctc&newctc=1440000', '.hero-result', /From ₹1,00,073 to ₹1,00,063 a month/);
     await shows('layoff-runway-calculator.html?inhand=75700&payout=270000&savings=200000&pf=300000&spend=50000&cut=38000&insurance=18000', '#kpis', /₹4\.70 L now/);
     await shows('layoff-runway-calculator.html?inhand=75700&payout=270000&savings=200000&pf=300000&spend=50000&cut=38000&insurance=18000', '#hero', /9 months[\s\S]*lasts 11 months/);
-    await shows('layoff-runway-calculator.html?cut=80000', '#hero', /9 months[\s\S]*lasts 12 months/);
+    await shows('layoff-runway-calculator.html?cut=80000', '#hero', /9 months[\s\S]*lasts 12 months/, '2026-10-15T12:00:00');   // tax on the payout depends on the month: the figures are for October, like the layoff test
     await shows('life-simulator.html', '.hero-result', /₹5\.65 Cr/);
     await shows('life-simulator.html?kid.on=0', '.hero-result', /₹6\.87 Cr/);
     await shows('life-simulator.html?creep=50', '.hero-result', /₹4\.53 Cr/);
