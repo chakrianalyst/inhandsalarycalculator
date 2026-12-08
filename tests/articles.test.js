@@ -152,6 +152,14 @@ test('offer-letter guides: PF choice and in-hand to CTC, worked out a second way
   for (const f of ['salary-calculator.html', 'offer-letter-salary-breakup.html']) assert.ok(read(f).includes('href="pf-12-percent-vs-capped-pf.html"'), f + ' links to the new PF page');
 });
 
+test('LPA page descriptions quote the same 12% PF and capped PF figures as the PF guide', () => {
+  const O = require(path.join(ROOT, 'scripts', 'offer-pages.js')), T = O.tokens(Tax, (h, rows) => JSON.stringify(rows)), CTC = require(path.join(ROOT, 'scripts', 'ctc-pages.js'));
+  const desc = l => CTC.ctcPage(Tax, l).html.match(/<meta name="description" content="([^"]*)"/)[1];
+  for (const l of [12, 20]) assert.equal(desc(l), `₹${l} LPA is about ${T[`{{PF_${l}_FULL}}`]} a month in hand with 12% PF, or ${T[`{{PF_${l}_CAP}}`]} with PF capped at ₹3,000. Variable pay changes it: check your own breakup.`);
+  assert.match(desc(3), /^₹3 LPA is about ₹[\d,]+ a month in hand, with no income tax\./, 'below ₹7.5 LPA both PF options are the same, so the description says so once');
+  for (const l of CTC.LPAS) assert.ok([...desc(l)].length <= 160, `₹${l} LPA description fits Google's snippet`);
+});
+
 test('offer-letter guides: breakup, variable pay and joining bonus, worked out a second way', () => {
   const O = require(path.join(ROOT, 'scripts', 'offer-pages.js')), T = O.tokens(Tax, (h, rows) => JSON.stringify(rows));
   const slab = x => [[400000, 0], [800000, .05], [1200000, .10], [1600000, .15], [2000000, .20], [2400000, .25], [Infinity, .30]].reduce((a, [hi, r], i, A) => { const lo = i ? A[i - 1][0] : 0; return a + Math.max(0, Math.min(x, hi) - lo) * r; }, 0);
