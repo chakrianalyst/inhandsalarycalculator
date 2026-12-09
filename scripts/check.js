@@ -15,7 +15,7 @@ function checkRedirect(f, h) {
   else if (/<meta http-equiv="refresh"/.test(fs.readFileSync(path.join(DIR, to), 'utf8'))) err(f, 'redirects to another redirect');
   if (canon !== `${siteUrl}/${to}`) err(f, `canonical ${canon} should be the page it redirects to`);
   if (!/<meta name="robots" content="noindex/.test(h)) err(f, 'a redirect page should be noindex');
-  if (/\{\{[A-Z_]+\}\}/.test(h)) err(f, 'unreplaced {{TOKEN}}');
+  if (/\{\{[A-Z0-9_]+\}\}/.test(h)) err(f, 'unreplaced {{TOKEN}}');
 }
 
 for (const f of files) {
@@ -32,7 +32,8 @@ for (const f of files) {
   if (og && og.startsWith(siteUrl + '/') && !fs.existsSync(path.join(DIR, og.slice(siteUrl.length + 1)))) err(f, `og:image file not found: ${og}`);
   if (!/assets\/site\.js/.test(h)) err(f, 'site.js (public config) not injected');
   for (const m of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) { try { JSON.parse(m[1]); } catch (e) { err(f, 'invalid JSON-LD: ' + e.message); } }
-  if (/\{\{[A-Z_]+\}\}/.test(h)) err(f, 'unreplaced {{TOKEN}}');
+  if (/\{\{[A-Z0-9_]+\}\}/.test(h)) err(f, 'unreplaced {{TOKEN}}');
+  if (h.includes('[[WRITE')) err(f, 'a [[WRITE: …]] placeholder is still in the page (drafts/budget-tax-changes.html: write it before publishing)');
   if (!/inhand\.example/.test(siteUrl) && /inhand\.example/.test(h)) err(f, 'placeholder domain inhand.example left in the page');
   if (/href="index\.html"/.test(h)) err(f, 'links to index.html; the home page should be linked as /');
   for (const m of h.matchAll(/<a\b[^>]*\bhref="#"[^>]*>/g)) if (!/data-affiliate/.test(m[0])) err(f, 'dead link href="#"');

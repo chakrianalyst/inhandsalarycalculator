@@ -45,7 +45,7 @@ function ctcPage(Tax, lpa) {
   const idx = LPAS.indexOf(lpa), prev = LPAS[idx - 1], next = LPAS[idx + 1];
   const rp = prev ? Tax.salary({ ...BASE, ctc: prev * 1e5 }) : null, rn = next ? Tax.salary({ ...BASE, ctc: next * 1e5 }) : null;
   const pct = Math.round(b.inHandYear / ctc * 100), be = breakevenDeductions(Tax, r.gross);
-  const file = fileFor(lpa), title = `₹${lpa} LPA In-Hand Salary and Income Tax (FY 2026-27)`;
+  const file = fileFor(lpa), title = `₹${lpa} LPA In-Hand Salary and Income Tax (${Tax.label})`;
   // The description is what Google shows under the title: give the answer, and the two things that change it (capped PF, variable pay), so a click is worth it.
   const cr = Tax.salary({ ...BASE, ctc, pfCap: true }), capped = cr[cr.best].inHandMonth;
   const desc = capped - b.inHandMonth >= 1
@@ -61,7 +61,7 @@ function ctcPage(Tax, lpa) {
     `Subtract your own PF (${f(r.employeePf)}) and professional tax (${f(r.pt)}).`, `Subtract income tax: <strong>${f(b.tax)}</strong> under the ${r.best} regime.`, `What is left, <strong>${f(b.inHandYear)}</strong> a year, is about <strong>${f(b.inHandMonth)}</strong> a month.`];
   const sib = LPAS.filter(x => x !== lpa).map(x => `<a class="tool-card" href="${fileFor(x)}" style="padding:14px 16px"><h3 style="font-size:.95rem">₹${x} LPA</h3><span class="go">In-hand →</span></a>`).join('');
   const body = `
-    <p>A CTC of ₹${lpa} lakh per annum gives a monthly in-hand salary of about <strong>${f(b.inHandMonth)}</strong> in FY 2026-27, which is ${pct}% of your CTC. Here is exactly how that number is reached.</p>
+    <p>A CTC of ₹${lpa} lakh per annum gives a monthly in-hand salary of about <strong>${f(b.inHandMonth)}</strong> in ${Tax.label}, which is ${pct}% of your CTC. Here is exactly how that number is reached.</p>
   </div>
   <div class="container" style="max-width:880px">
     <div class="hero-result"><div class="lbl">Monthly in-hand on ₹${lpa} LPA (${r.best} regime)</div><div class="big">${f(b.inHandMonth)}</div><div class="sub">${f(b.inHandYear)} per year · ${pct}% of CTC</div><span class="pill">Best regime: ${r.best === 'new' ? 'New' : 'Old'}${r.saving >= 1 ? ' — saves ' + f(r.saving) + '/yr' : ''}</span></div>
@@ -89,8 +89,8 @@ function ctcPage(Tax, lpa) {
 function hubPage(Tax) {
   const rows = LPAS.map(l => { const r = Tax.salary({ ...BASE, ctc: l * 1e5 }), b = r[r.best];
     return `<tr><td><a href="${fileFor(l)}">₹${l} LPA</a></td><td>${f(r.new.inHandMonth)}</td><td>${f(r.old.inHandMonth)}</td><td>${f(b.tax)}</td><td>${r.best === 'new' ? 'New' : 'Old'}</td></tr>`; }).join('');
-  const file = 'in-hand-salary-by-ctc.html', title = 'In-Hand Salary by CTC Chart (₹3 LPA to ₹50 LPA) FY 2026-27';
-  const desc = 'Monthly in-hand salary for every CTC from ₹3 LPA to ₹50 LPA in India, under the new and old tax regimes, for FY 2026-27.';
+  const file = 'in-hand-salary-by-ctc.html', title = `In-Hand Salary by CTC Chart (₹3 LPA to ₹50 LPA) ${Tax.label}`;
+  const desc = `Monthly in-hand salary for every CTC from ₹3 LPA to ₹50 LPA in India, under the new and old tax regimes, for ${Tax.label}.`;
   return { file, html: `<!doctype html>
 <html lang="en">
 <head>
@@ -109,7 +109,7 @@ function hubPage(Tax) {
     <p>Find your monthly take-home for any CTC. Click a row for the full breakdown, or use the <a href="salary-calculator.html">custom calculator</a>. Know the monthly amount you want instead? See <a href="monthly-salary-to-lpa.html">what CTC gives that in-hand</a>.</p></div>
   <div class="container" style="max-width:880px"><div class="card"><div class="tbl-wrap"><table class="tbl">
     <tr><th>CTC</th><th>Monthly in-hand (new)</th><th>Monthly in-hand (old)</th><th>Yearly tax</th><th>Better</th></tr>${rows}</table></div>
-    <p style="margin-top:14px;font-size:.85rem;color:var(--muted)">Assumes 40% basic, PF on full basic, gratuity inside CTC, ₹200 a month professional tax, metro city, and in the old regime no deductions other than your own PF under 80C and the standard deduction. Tax Year 2026-27 (FY 2026-27).</p></div></div>
+    <p style="margin-top:14px;font-size:.85rem;color:var(--muted)">Assumes 40% basic, PF on full basic, gratuity inside CTC, ₹200 a month professional tax, metro city, and in the old regime no deductions other than your own PF under 80C and the standard deduction. Tax Year ${Tax.year} (${Tax.label}).</p></div></div>
 </main>
 <script src="assets/tax.js"></script>
 <script src="assets/common.js"></script>

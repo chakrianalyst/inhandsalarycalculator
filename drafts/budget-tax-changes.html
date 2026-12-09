@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Budget-day draft. Not built or published while it sits in drafts/. On the day: follow docs/budget-day.md, replace every [[WRITE: …]]
+     with what the Budget actually said, copy this file to the site root as budget-YYYY-income-tax-changes.html (and fix the canonical below). -->
+<title>Budget [[WRITE: year]]: New Tax Slabs and Your In-Hand Salary ({{BUDGET_TO}}) | {{SITE_NAME}}</title>
+<meta name="description" content="What the Budget changed for salaried people, and your new monthly in-hand: ₹12 LPA {{BUDGET_12_CHANGE}} a month, ₹20 LPA {{BUDGET_20_CHANGE}}, ₹30 LPA {{BUDGET_30_CHANGE}} from April.">
+<meta name="rc-article" content="salary" data-group="pay" data-icon="📜" data-date="[[WRITE: YYYY-MM-DD]]">
+<link rel="canonical" href="https://inhand.example/budget-YYYY-income-tax-changes.html">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var t=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<main>
+  <header class="container art-hero">
+    <div class="crumbs"><a href="index.html">Home</a> › <a href="articles.html">Articles</a> › Salary &amp; tax</div>
+    <span class="kicker">📜 Salary &amp; tax</span>
+    <h1>Budget [[WRITE: year]]: what changes for your salary from April</h1>
+    <p class="dek">The new income-tax rules for {{BUDGET_TO}}, and what they mean for your monthly in-hand at every CTC, worked out with the same tax engine as our salary calculator.</p>
+    <div class="art-meta"><span>⏱ {{READ_MINS}} min read</span><span>📅 Updated {{UPDATED_ON}}</span><span>🧮 Numbers from the <a href="salary-calculator.html">salary calculator</a></span></div>
+  </header>
+  <article class="container prose art">
+    <div class="tldr"><b>The short version</b><ul>
+      <li>[[WRITE: the one change that matters most to salaried people, in one sentence]]</li>
+      <li>From April, a ₹12 LPA salary is about <strong>{{BUDGET_12_AFTER}}</strong> a month in hand ({{BUDGET_12_CHANGE}}), ₹20 LPA about <strong>{{BUDGET_20_AFTER}}</strong> ({{BUDGET_20_CHANGE}}), and ₹30 LPA about <strong>{{BUDGET_30_AFTER}}</strong> ({{BUDGET_30_CHANGE}}).</li>
+      <li>Until 31 March your salary is still taxed under the {{BUDGET_FROM}} rules.</li>
+    </ul></div>
+
+    <h2>What the Budget changed</h2>
+    <p>[[WRITE: two or three sentences on the announcements, with the source (Budget speech or Finance Bill) named]]</p>
+    {{BUDGET_RULES}}
+
+    <h2>Your in-hand salary, before and after</h2>
+    <p>Monthly in-hand under the tax regime that leaves you more, with a typical structure: basic at 40% of CTC, PF at 12% of basic, gratuity inside the CTC, ₹200 a month professional tax.</p>
+    {{BUDGET_TABLE}}
+
+    <h2>New tax regime slabs for {{BUDGET_TO}}</h2>
+    {{BUDGET_NEW_SLABS}}
+
+    <div class="scenario">
+      <div class="sc-head"><span class="sc-k">Example</span><b>₹20 LPA CTC</b></div>
+      <div class="sc-in"><span>Basic 40% of CTC</span><span>PF 12% of basic</span><span>Better regime</span></div>
+      <div class="sc-out"><div><small>{{BUDGET_FROM}}: in hand a month</small><b>{{BUDGET_20_BEFORE}}</b></div><div class="good"><small>{{BUDGET_TO}}: in hand a month</small><b>{{BUDGET_20_AFTER}}</b></div><div><small>Change a month</small><b>{{BUDGET_20_CHANGE}}</b></div></div>
+      <p>[[WRITE: one or two sentences on why the figure moves the way it does]]</p>
+      <a class="btn btn-primary btn-sm" href="salary-calculator.html?ctc=2000000">Check your own salary →</a>
+    </div>
+
+    <h2>Frequently asked questions</h2>
+    <div class="faq">
+      <details><summary>When do the new rules start?</summary><p>[[WRITE: from 1 April, for {{BUDGET_TO}}, unless the Budget said otherwise]]</p></details>
+      <details><summary>Should I switch regime?</summary><p>[[WRITE: what changed for the old regime, and a link to old-vs-new-tax-regime.html]]</p></details>
+      <details><summary>Will my employer change my TDS straight away?</summary><p>Your employer applies the new rules from the first salary of the new tax year, usually April. Until then, TDS follows the {{BUDGET_FROM}} rules.</p></details>
+    </div>
+    <div class="cta-band art-end"><h2>See your own figure</h2><p>Enter your CTC and structure for your exact monthly in-hand.</p><a class="btn" href="salary-calculator.html">Calculate my in-hand →</a></div>
+    <p class="disclaim">Estimates for salaried individuals under the rules announced for {{BUDGET_TO}}, a typical salary structure (basic 40% of CTC, HRA 50% of basic, PF 12% of basic, gratuity 4.81% of basic inside the CTC, ₹200 a month professional tax) and whichever regime leaves more in hand. The Finance Bill can still change before it is passed. Not tax or financial advice.</p>
+  </article>
+  <section class="container section" style="padding-top:10px"><div class="section-head"><h2>Keep reading</h2></div><div class="tool-grid">{{MORE_ARTICLES}}</div></section>
+</main>
+<script src="assets/tax.js"></script>
+<script src="assets/common.js"></script>
+<script>Common.init('salary');</script>
+</body>
+</html>

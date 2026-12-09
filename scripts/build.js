@@ -71,6 +71,8 @@ tokens['{{HRA_METROS}}'] = HRA.METROS_2026.join(', ');
 tokens['{{ARTICLE_CARDS}}'] = GROUPS.map(([g, name]) => articles.some(a => a.group === g) ? `<h3 class="tool-group">${name}</h3>` + articles.filter(a => a.group === g).map(artCard).join('') : '').join('');
 tokens['{{ARTICLE_FEATURED}}'] = ['no-tax', 'laid-off', 'moving-back', 'rent-or-buy', 'sip-delay', 'retire-early', 'prepay-home', 'compare-two'].map(k => articles.find(a => a.file.includes(k))).filter(Boolean).map(artCard).join('');
 tokens['{{ARTICLE_COUNT}}'] = String(articles.length);
+tokens['{{FY}}'] = Tax.label; tokens['{{TAX_YEAR}}'] = 'Tax Year ' + Tax.year; tokens['{{TAX_YR}}'] = Tax.year;        // the current tax year, from assets/tax.js (Tax.CURRENT)
+Object.assign(tokens, require('./budget-diff.js').tokens(table));                // {{BUDGET_*}}: only once Tax.YEARS has a second year (docs/budget-day.md)
 
 
 // ---------- header and footer ----------
@@ -81,7 +83,7 @@ const YEAR = new Date().getFullYear();
 function withChrome(html) {
   const active = (html.match(/Common\.init\('([a-z0-9-]*)'\)/) || [])[1];
   if (active === undefined || html.includes('class="site-header"')) return html;
-  const c = siteChrome(active, 'index.html', YEAR), body = html.indexOf('<body'), firstScript = html.indexOf('<script src="assets/', body);
+  const c = siteChrome(active, 'index.html', YEAR, Tax.year), body = html.indexOf('<body'), firstScript = html.indexOf('<script src="assets/', body);
   if (body < 0 || firstScript < 0) return html;
   const open = html.indexOf('>', body) + 1;
   return html.slice(0, open) + c.header + html.slice(open, firstScript) + c.foot.replace(/^\n/, '') + '\n' + html.slice(firstScript);
