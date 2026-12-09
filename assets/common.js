@@ -31,7 +31,7 @@ const GUIDES = [
 
 /** The site header and footer as HTML. scripts/build.js writes them into every page, so search engines see every link without running
     scripts; layout() below adds them only to a page that was not built that way. home: the home page link; year: for the © line. */
-function siteChrome(activeId, home, year) {
+function siteChrome(activeId, home, year, taxYear = '2026-27') {
     const HOME = home;
     const POPULAR = ['salary', 'return', 'sip', 'emi', 'fd', 'fire'];                        // shown in the bar on wide screens; everything is under "All tools"
     const links = TOOLS.map(t => `<a href="${t.href}" class="${t.id === activeId ? 'active' : ''}">${t.name}</a>`).join('');
@@ -56,7 +56,7 @@ function siteChrome(activeId, home, year) {
         <div><h4>More</h4><ul>${TOOLS.slice(6).map(t => `<li><a href="${t.href}">${t.name}</a></li>`).join('')}<li><a href="in-hand-salary-by-ctc.html">Salary by CTC chart</a></li></ul></div>
         <div><h4>Learn &amp; about</h4><ul><li><a href="articles.html"><b>All articles</b></a></li>${GUIDES.map(g => `<li><a href="${g[0]}">${g[1]}</a></li>`).join('')}<li><a href="methodology.html">How we calculate</a></li><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li><li><a href="privacy.html">Privacy &amp; Disclaimer</a></li></ul></div>
       </div>
-      <p class="legal">© <span class="yr">${year}</span> RupeeCheck. Calculators give estimates for educational purposes based on Tax Year 2026-27 (FY 2026-27) rules and common salary structures; they are not tax, legal or investment advice. Your employer's actual payslip may differ.</p>
+      <p class="legal">© <span class="yr">${year}</span> RupeeCheck. Calculators give estimates for educational purposes based on Tax Year ${taxYear} (FY ${taxYear}) rules and common salary structures; they are not tax, legal or investment advice. Your employer's actual payslip may differ.</p>
     </div></footer>`;
     return { header, foot };
 }

@@ -1,10 +1,30 @@
-/* Indian income-tax engine — salaried individuals, Tax Year 2026-27 (FY 2026-27). Slabs, standard deduction, rebate and surcharge are unchanged from FY 2025-26.
-   Pure functions, no DOM. Used by the salary and hike calculators. */
+/* Indian income-tax engine — salaried individuals. Pure functions, no DOM. Used by the salary and hike calculators and every page that quotes tax.
+   The rules for each tax year are in YEARS below; the site uses CURRENT. Budget day: add the new year to YEARS (copy the last one, change only
+   what the Budget changed), run `node scripts/budget-diff.js <old> <new>`, and follow docs/budget-day.md. */
 const Tax = (() => {
-  const NEW_SLABS = [[400000, 0], [800000, 0.05], [1200000, 0.10], [1600000, 0.15], [2000000, 0.20], [2400000, 0.25], [Infinity, 0.30]];
-  const OLD_SLABS = [[250000, 0], [500000, 0.05], [1000000, 0.20], [Infinity, 0.30]];
-  const SURCHARGE = [[5e7, 0.25], [2e7, 0.25], [1e7, 0.15], [5e6, 0.10]]; // descending; new regime capped at 25%
-  const SURCHARGE_OLD_TOP = 0.37;
+  const YEARS = {
+    // Tax Year 2026-27 (FY 2026-27). Slabs, standard deduction, rebate and surcharge are unchanged from FY 2025-26.
+    '2026-27': {
+      label: 'FY 2026-27',
+      newSlabs: [[400000, 0], [800000, 0.05], [1200000, 0.10], [1600000, 0.15], [2000000, 0.20], [2400000, 0.25], [Infinity, 0.30]],
+      oldSlabs: [[250000, 0], [500000, 0.05], [1000000, 0.20], [Infinity, 0.30]],
+      rebateNew: 1200000,          // section 87A: no tax up to this taxable income in the new regime (rebate up to ₹60,000), with marginal relief just above
+      rebateOld: 500000,           // section 87A in the old regime (rebate up to ₹12,500), no marginal relief
+      surcharge: [[5e7, 0.25], [2e7, 0.25], [1e7, 0.15], [5e6, 0.10]],     // descending: above ₹5 crore, ₹2 crore, ₹1 crore, ₹50 lakh
+      surchargeNewTop: 0.25, surchargeOldTop: 0.37,                        // above the top threshold: the new regime is capped at 25%
+      cess: 0.04,
+      metros: ['Delhi', 'Mumbai', 'Kolkata', 'Chennai', 'Bengaluru', 'Hyderabad', 'Pune', 'Ahmedabad'],      // HRA up to 50% of basic; Income-tax Rules 2026 added the last four
+      k: { stdNew: 75000, stdOld: 50000, npsNew: 0.14, npsOld: 0.10, cap80c: 150000, cap1b: 50000, capHome: 200000, capDis: 125000,
+           empCap: 750000, pfCeiling: 25000, pfRate: 0.12, gratuityRate: 0.0481 },   // pfCeiling: the EPF wage ceiling, ₹25,000 a month from 17 September 2026 (₹15,000 before), so capped PF is ₹3,000 a month
+    },
+  };
+  const CURRENT = '2026-27';
+
+  /** The whole engine for one tax year's rules. Tax itself is make(CURRENT); Tax.forYear(y) gives another year, for comparisons. */
+  function make(year) {
+  const R = YEARS[year]; if (!R) throw new Error('No tax rules for ' + year);
+  const NEW_SLABS = R.newSlabs, OLD_SLABS = R.oldSlabs, SURCHARGE = R.surcharge, SURCHARGE_OLD_TOP = R.surchargeOldTop;
+  const SUR_LEVELS = SURCHARGE.map(x => x[0]).sort((a, b) => a - b), SUR_TOP = SUR_LEVELS[SUR_LEVELS.length - 1];
 
   function slabTax(income, slabs) {
     let prev = 0, tax = 0;
@@ -20,15 +40,15 @@ const Tax = (() => {
     income = Math.max(0, income);
     if (regime === 'new') {
       const t = slabTax(income, NEW_SLABS);
-      if (income <= 1200000) return 0;                 // 87A rebate (up to ₹60,000)
-      return Math.min(t, income - 1200000);            // marginal relief
+      if (income <= R.rebateNew) return 0;             // 87A rebate
+      return Math.min(t, income - R.rebateNew);        // marginal relief
     }
     const t = slabTax(income, OLD_SLABS);
-    return income <= 500000 ? 0 : t;                   // 87A rebate (up to ₹12,500)
+    return income <= R.rebateOld ? 0 : t;              // 87A rebate
   }
 
   function surchargeRate(income, regime) {
-    if (income > 5e7) return regime === 'old' ? SURCHARGE_OLD_TOP : 0.25;
+    if (income > SUR_TOP) return regime === 'old' ? SURCHARGE_OLD_TOP : R.surchargeNewTop;
     for (const [t, r] of SURCHARGE) if (income > t) return r;
     return 0;
   }
@@ -45,13 +65,13 @@ const Tax = (() => {
     let withSur = taxBeforeRelief(income, regime);
     const rate = surchargeRate(income, regime);
     if (rate > 0) {
-      const thresholds = [5e6, 1e7, 2e7, 5e7].filter(t => income > t);
+      const thresholds = SUR_LEVELS.filter(t => income > t);
       const T = thresholds[thresholds.length - 1];
       const atT = taxBeforeRelief(T, regime);
       withSur = Math.min(withSur, atT + (income - T));
     }
     const surcharge = Math.max(0, withSur - base);
-    const cess = withSur * 0.04;
+    const cess = withSur * R.cess;
     return { base, surcharge, cess, total: withSur + cess };
   }
 
@@ -64,7 +84,7 @@ const Tax = (() => {
       if (income <= lim) break; prev = lim;
     }
     const full = computeTax(income, regime), rebate = Math.max(0, slabTax - full.base);
-    const kind = rebate < 0.5 ? 'none' : (regime === 'new' ? (income <= 1200000 ? 'rebate' : 'relief') : 'rebate');
+    const kind = rebate < 0.5 ? 'none' : (regime === 'new' ? (income <= R.rebateNew ? 'rebate' : 'relief') : 'rebate');
     return { income, rows, slabTax, rebate, kind, afterRebate: full.base, surcharge: full.surcharge, cess: full.cess, total: full.total };
   }
 
@@ -75,10 +95,8 @@ const Tax = (() => {
        assess(a, d)     Taxes the amounts under both regimes; d = deductions / personal details
      salary(legacy)     Backward-compatible wrapper used by the hike / offer / by-CTC pages.
      ==================================================================================== */
-  /** Cities where HRA exemption is up to 50% of basic (old regime). Income-tax Rules 2026 added the last four from FY 2026-27. */
-  const METRO_CITIES = ['Delhi', 'Mumbai', 'Kolkata', 'Chennai', 'Bengaluru', 'Hyderabad', 'Pune', 'Ahmedabad'];
-  const K = { stdNew: 75000, stdOld: 50000, npsNew: 0.14, npsOld: 0.10, cap80c: 150000, cap1b: 50000, capHome: 200000, capDis: 125000,
-              empCap: 750000, pfCeiling: 25000, pfRate: 0.12, gratuityRate: 0.0481 };      // pfCeiling: the EPF wage ceiling, ₹25,000 a month from 17 September 2026 (₹15,000 before), so capped PF is ₹3,000 a month
+  const METRO_CITIES = R.metros;           // cities where the HRA exemption can be up to 50% of basic (old regime)
+  const K = R.k;
   /** annual amount from a value entered as 'pct' (of base), 'yr' or 'mo' */
   const per = (mode, v, base) => { v = Number(v) || 0; return mode === 'pct' ? (base || 0) * v / 100 : mode === 'mo' ? v * 12 : v; };
 
@@ -195,6 +213,11 @@ const Tax = (() => {
       homeLoanInt: inp.homeLoanInt, otherDed: inp.otherDed });
   }
 
-  return { computeTax, breakdown, METRO_CITIES, salary, structure, fromPayslip, assess, breakevenOldDeductions, slabTax, per, NEW_SLABS, OLD_SLABS, K };
+  return { year, label: R.label, rebateNew: R.rebateNew, computeTax, breakdown, METRO_CITIES, salary, structure, fromPayslip, assess, breakevenOldDeductions, slabTax, per, NEW_SLABS, OLD_SLABS, K };
+  }
+
+  const api = make(CURRENT);
+  api.YEARS = YEARS; api.CURRENT = CURRENT; api.forYear = make;
+  return api;
 })();
 if (typeof module !== 'undefined') module.exports = Tax;
