@@ -27,6 +27,8 @@ const GUIDES = [
   ['professional-tax-by-state.html', 'Professional tax by state', 'What it is and how much salaried people pay.'],
   ['sip-for-1-crore.html', 'SIP for ₹1 crore', 'Monthly SIP needed for 5 to 30 years.'],
   ['emi-per-lakh-table.html', 'EMI per ₹1 lakh', 'Quick EMI table by interest rate and tenure.'],
+  ['offer-letter-salary-breakup.html', 'How to read your offer letter', 'Each line of a CTC breakup, and when you get it.'],
+  ['us-salary-in-indian-rupees.html', 'US salary in rupees', 'What a US salary is worth after tax and rent.'],
 ];
 
 /** The site header and footer as HTML. scripts/build.js writes them into every page, so search engines see every link without running

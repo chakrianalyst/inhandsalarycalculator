@@ -18,7 +18,7 @@
   const NY_NOTE = 'Leaves out New York’s tax benefit recapture, which adds a little state tax once income passes $107,650.';
   const US_STATES = {
     none: { name: 'No state income tax (Texas, Washington, Florida)', tax: () => 0 },
-    CA: { name: 'California', tax: g => progressive(Math.max(0, g - 5706), [[11079, .01], [26264, .02], [41452, .04], [57542, .06], [72724, .08], [371479, .093], [445771, .103], [742953, .113], [INF, .123]]) + Math.max(0, g - 5706 - 1000000) * 0.01 + g * 0.013, note: 'Includes the 1% behavioural health tax on taxable income above $1 million and the 1.3% state disability insurance payroll tax (2026). Brackets and the standard deduction are the 2025 figures.' },
+    CA: { name: 'California', tax: (g, wages = g) => progressive(Math.max(0, g - 5706), [[11079, .01], [26264, .02], [41452, .04], [57542, .06], [72724, .08], [371479, .093], [445771, .103], [742953, .113], [INF, .123]]) + Math.max(0, g - 5706 - 1000000) * 0.01 + wages * 0.013, note: 'Includes the 1% behavioural health tax on taxable income above $1 million and the 1.3% state disability insurance payroll tax (2026). Brackets and the standard deduction are the 2025 figures.' },
     NY: { name: 'New York State', tax: g => progressive(Math.max(0, g - 8000), [[8500, .039], [11700, .044], [13900, .0515], [80650, .054], [215400, .059], [1077550, .0685], [5000000, .0965], [25000000, .103], [INF, .109]]), note: NY_NOTE },
     NYC: { name: 'New York City (state + city)', tax: g => US_STATES.NY.tax(g) + progressive(Math.max(0, g - 8000), [[12000, .03078], [25000, .03762], [50000, .03819], [INF, .03876]]), note: NY_NOTE },
     NJ: { name: 'New Jersey', tax: g => progressive(g, [[20000, .014], [35000, .0175], [40000, .035], [75000, .05525], [500000, .0637], [1000000, .0897], [INF, .1075]]) },
@@ -26,7 +26,7 @@
     IL: { name: 'Illinois (4.95% flat, approximate)', tax: g => Math.max(0, g - 2925) * 0.0495 },                                              // personal exemption $2,925 in 2026
   };
   function usTax(gross, opt) {
-    const ded = opt.ded || 0, fed = progressive(Math.max(0, gross - ded - US_STD), US_FED), ss = Math.min(gross, US_SS_BASE) * 0.062, med = gross * 0.0145 + Math.max(0, gross - 200000) * 0.009, st = (US_STATES[opt.state] || US_STATES.none).tax(gross - ded);
+    const ded = opt.ded || 0, fed = progressive(Math.max(0, gross - ded - US_STD), US_FED), ss = Math.min(gross, US_SS_BASE) * 0.062, med = gross * 0.0145 + Math.max(0, gross - 200000) * 0.009, st = (US_STATES[opt.state] || US_STATES.none).tax(gross - ded, gross);      // state tax on pay after 401(k); payroll taxes such as California's SDI on all wages
     const items = [['Federal income tax', fed], ['Social Security', ss], ['Medicare', med]]; if (st > 0) items.push([(US_STATES[opt.state] || {}).name + ' tax', st]);
     return pack(gross, items);
   }

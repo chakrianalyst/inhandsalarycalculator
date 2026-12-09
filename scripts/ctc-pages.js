@@ -78,6 +78,8 @@ function ctcPage(Tax, lpa) {
     <ol>${steps.map(s => `<li>${s}</li>`).join('')}</ol>
     <p>These figures assume 40% basic salary, PF on the full basic, gratuity inside CTC, professional tax of ₹200 a month (${f(r.pt)} a year; your state may differ), a metro city and, in the old regime, no deductions other than your own PF under 80C and the standard deduction. Your payslip can differ if your employer structures pay differently.</p>
     ${rp || rn ? `<h2>What a raise would mean</h2><ul>${rp ? `<li>From ₹${prev} LPA to ₹${lpa} LPA adds about <strong>${f(b.inHandMonth - rp[rp.best].inHandMonth)}</strong> a month in-hand.</li>` : ''}${rn ? `<li>From ₹${lpa} LPA to ₹${next} LPA adds about <strong>${f(rn[rn.best].inHandMonth - b.inHandMonth)}</strong> a month in-hand.</li>` : ''}</ul>` : ''}
+    <h2>Got an offer at ₹${lpa} LPA?</h2>
+    <p>The figure above assumes all of your CTC is fixed pay and PF at 12% of basic. Before you sign, check <a href="offer-letter-salary-breakup.html">how to read your offer letter's breakup</a>, how much of it is <a href="variable-pay-in-ctc.html">variable pay</a>, whether PF is <a href="pf-12-percent-vs-capped-pf.html">12% or capped at ₹3,000</a>, and what a <a href="joining-bonus-tax.html">joining bonus</a> is worth after tax.</p>
     <h2>Frequently asked questions</h2>
     <div class="faq">${faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>
     <p style="margin-top:22px"><a class="btn btn-primary" href="salary-calculator.html?ctc=${ctc}">Open the full salary calculator →</a></p>
