@@ -112,6 +112,8 @@ test('US states, 2026 figures by hand: Illinois exemption, Massachusetts surtax 
   const caBands = x => A.progressive(x, [[11079, .01], [26264, .02], [41452, .04], [57542, .06], [72724, .08], [371479, .093], [445771, .103], [742953, .113], [Infinity, .123]]);
   near(st(150000, 'CA'), caBands(150000 - 5706) + 150000 * 0.013, 0.01);
   near(st(1500000, 'CA'), caBands(1500000 - 5706) + (1500000 - 5706 - 1000000) * 0.01 + 1500000 * 0.013, 0.01);
+  { const k = 150000 * 0.06, r = A.netPay('US', 150000, { state: 'CA', retPct: 6 }).items.find(x => /California/.test(x.label)).amt;      // 401(k) lowers income tax, not the 1.3% disability insurance on wages
+    near(r, caBands(150000 - k - 5706) + 150000 * 0.013, 0.01); }
   assert.match(A.US_STATES.NY.note, /107,650/); assert.match(A.US_STATES.NYC.note, /recapture/);
 });
 
